@@ -5,10 +5,10 @@
 <meta name="color-scheme" content="light only">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>BMI Calculator — Free & Instant | Calcularoo</title>
-<meta name="description" content="Calculate your Body Mass Index (BMI) instantly. See your healthy weight range and get personalized health insights. No signup required.">
+<meta name="description" content="Calculate your Body Mass Index (BMI) instantly. Supports both Imperial (ft/lbs) and Metric (cm/kg) units. See your healthy weight range.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta property="og:title" content="BMI Calculator — Free & Instant | Calcularoo">
-<meta property="og:description" content="Calculate your Body Mass Index (BMI) instantly. See your healthy weight range.">
+<meta property="og:description" content="Calculate your Body Mass Index (BMI) instantly. Supports Imperial and Metric units.">
 <meta property="og:url" content="https://www.calcularoo.com/bmi-calculator/">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -247,7 +247,7 @@ label {
   z-index: 2;
 }
 
-input[type="number"] {
+input[type="number"], select {
   width: 100%;
   background: var(--smoke);
   border: 2px solid transparent;
@@ -255,16 +255,20 @@ input[type="number"] {
   padding: 14px 16px 14px 40px;
   color: var(--ink);
   font-family: 'Fira Code', monospace;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
   outline: none;
   transition: all 0.2s;
-  -moz-appearance: textfield;
+  -moz-appearance: none;
+}
+select.no-prefix {
+  padding-left: 16px;
+  cursor: pointer;
 }
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
-input[type="number"]:focus {
+input[type="number"]:focus, select:focus {
   background: var(--white);
   border-color: var(--amber);
   box-shadow: 0 0 0 4px var(--amber-glow);
@@ -725,7 +729,7 @@ footer {
 <div class="page-header">
   <div class="breadcrumb"><a href="/index.html">Home</a><span>›</span><a href="/health.html">Health</a><span>›</span>BMI Calculator</div>
   <h1>⚖️ BMI Calculator</h1>
-  <p>Calculate your Body Mass Index instantly. See your healthy weight range and get personalized health insights.</p>
+  <p>Calculate your Body Mass Index instantly. Supports both Imperial and Metric units.</p>
 </div>
 
 <div class="calc-container">
@@ -736,6 +740,14 @@ footer {
         <div class="box-title">Your Measurements</div>
         
         <div class="field">
+          <label>Measurement System</label>
+          <select id="bmi-units" class="no-prefix" onchange="toggleBMIUnits()">
+            <option value="imperial">Imperial (ft/in, lbs)</option>
+            <option value="metric">Metric (cm, kg)</option>
+          </select>
+        </div>
+
+        <div class="field" id="height-imperial">
           <label>Height</label>
           <div class="field-row">
             <div class="input-wrap">
@@ -749,14 +761,22 @@ footer {
           </div>
         </div>
 
+        <div class="field" id="height-metric" style="display: none;">
+          <label>Height</label>
+          <div class="input-wrap">
+            <span class="prefix">cm</span>
+            <input type="number" id="bmi-cm" value="175" min="100" max="250" oninput="calcBMI()" inputmode="numeric">
+          </div>
+        </div>
+
         <div class="field">
           <label>Weight</label>
           <div class="input-wrap">
-            <span class="prefix">lbs</span>
-            <input type="number" id="bmi-w" value="160" min="50" max="600" oninput="calcBMI()" inputmode="numeric">
+            <span class="prefix" id="weight-prefix">lbs</span>
+            <input type="number" id="bmi-w" value="160" min="50" max="600" step="0.1" oninput="calcBMI()" inputmode="decimal">
           </div>
-          <input type="range" id="bmi-w-range" min="80" max="400" step="1" value="160" oninput="syncR('bmi-w', this.value); calcBMI()">
-          <div class="range-labels"><span>80 lbs</span><span>400 lbs</span></div>
+          <input type="range" id="bmi-w-range" min="80" max="400" step="1" value="160" oninput="document.getElementById('bmi-w').value = this.value; calcBMI()">
+          <div class="range-labels"><span id="range-min">80 lbs</span><span id="range-max">400 lbs</span></div>
         </div>
       </div>
 
@@ -922,25 +942,90 @@ footer {
 </footer>
 
 <script>
-// Sync range slider to number input
-function syncR(inputId, val) {
-  document.getElementById(inputId).value = val;
+// Toggle between Imperial and Metric
+function toggleBMIUnits() {
+  const isMetric = document.getElementById('bmi-units').value === 'metric';
+  const wInput = document.getElementById('bmi-w');
+  const wRange = document.getElementById('bmi-w-range');
+  
+  if (isMetric) {
+    // Convert current imperial values to metric
+    const ft = parseFloat(document.getElementById('bmi-ft').value) || 0;
+    const inch = parseFloat(document.getElementById('bmi-in').value) || 0;
+    const totalIn = (ft * 12) + inch;
+    const cm = Math.round(totalIn * 2.54);
+    document.getElementById('bmi-cm').value = cm > 0 ? cm : 175;
+    
+    const kg = (parseFloat(wInput.value) / 2.20462).toFixed(1);
+    wInput.value = kg > 0 ? kg : 70;
+    
+    // Update UI for metric
+    document.getElementById('height-imperial').style.display = 'none';
+    document.getElementById('height-metric').style.display = 'block';
+    document.getElementById('weight-prefix').textContent = 'kg';
+    
+    wRange.min = 30; wRange.max = 200; wRange.step = 0.5;
+    wRange.value = wInput.value;
+    document.getElementById('range-min').textContent = '30 kg';
+    document.getElementById('range-max').textContent = '200 kg';
+  } else {
+    // Convert current metric values to imperial
+    const cm = parseFloat(document.getElementById('bmi-cm').value) || 0;
+    const totalIn = cm / 2.54;
+    const ft = Math.floor(totalIn / 12);
+    const inch = Math.round(totalIn - (ft * 12));
+    
+    // Handle edge case where rounding pushes inches to 12
+    const finalFt = inch === 12 ? ft + 1 : ft;
+    const finalInch = inch === 12 ? 0 : inch;
+    
+    document.getElementById('bmi-ft').value = finalFt > 0 ? finalFt : 5;
+    document.getElementById('bmi-in').value = finalInch;
+    
+    const lbs = (parseFloat(wInput.value) * 2.20462).toFixed(1);
+    wInput.value = lbs > 0 ? lbs : 160;
+    
+    // Update UI for imperial
+    document.getElementById('height-imperial').style.display = 'block';
+    document.getElementById('height-metric').style.display = 'none';
+    document.getElementById('weight-prefix').textContent = 'lbs';
+    
+    wRange.min = 80; wRange.max = 400; wRange.step = 1;
+    wRange.value = Math.round(wInput.value);
+    document.getElementById('range-min').textContent = '80 lbs';
+    document.getElementById('range-max').textContent = '400 lbs';
+  }
+  calcBMI();
 }
 
-// Also sync number input back to range slider
-document.getElementById('bmi-w').addEventListener('input', function() {
-  document.getElementById('bmi-w-range').value = this.value;
-});
-
 function calcBMI() {
-  const ft = parseFloat(document.getElementById('bmi-ft').value) || 0;
-  const inch = parseFloat(document.getElementById('bmi-in').value) || 0;
-  const w = parseFloat(document.getElementById('bmi-w').value) || 0;
+  const isMetric = document.getElementById('bmi-units').value === 'metric';
+  let totalIn = 0;
+  let w = 0;
+  let unitLabel = 'lbs';
   
-  const totalIn = (ft * 12) + inch;
-  if (totalIn === 0 || w === 0) return;
+  if (isMetric) {
+    const cm = parseFloat(document.getElementById('bmi-cm').value) || 0;
+    totalIn = cm / 2.54;
+    w = parseFloat(document.getElementById('bmi-w').value) || 0;
+    unitLabel = 'kg';
+  } else {
+    const ft = parseFloat(document.getElementById('bmi-ft').value) || 0;
+    const inch = parseFloat(document.getElementById('bmi-in').value) || 0;
+    totalIn = (ft * 12) + inch;
+    w = parseFloat(document.getElementById('bmi-w').value) || 0;
+    unitLabel = 'lbs';
+  }
+  
+  if (totalIn <= 0 || w <= 0) {
+    document.getElementById('bmi-val').textContent = '—';
+    document.getElementById('bmi-cat').textContent = '—';
+    document.getElementById('bmi-range').textContent = '—';
+    return;
+  }
   
   // BMI Formula: (weight in pounds / (height in inches)²) * 703
+  // This formula works universally as long as we convert metric inputs to lbs/inches first
   const bmi = (w / (totalIn * totalIn)) * 703;
   const bmiRounded = bmi.toFixed(1);
   
@@ -961,8 +1046,18 @@ function calcBMI() {
     catColor = 'var(--red)'; 
   }
   
-  const loLbs = Math.round(18.5 * totalIn * totalIn / 703);
-  const hiLbs = Math.round(24.9 * totalIn * totalIn / 703);
+  // Calculate healthy weight range in lbs first, then convert if needed
+  const loLbs = 18.5 * totalIn * totalIn / 703;
+  const hiLbs = 24.9 * totalIn * totalIn / 703;
+  
+  let loWeight, hiWeight;
+  if (isMetric) {
+    loWeight = (loLbs / 2.20462).toFixed(1);
+    hiWeight = (hiLbs / 2.20462).toFixed(1);
+  } else {
+    loWeight = Math.round(loLbs);
+    hiWeight = Math.round(hiLbs);
+  }
   
   // Update DOM
   const valEl = document.getElementById('bmi-val');
@@ -973,14 +1068,13 @@ function calcBMI() {
   catEl.textContent = cat;
   catEl.style.color = catColor;
   
-  document.getElementById('bmi-range').textContent = loLbs.toLocaleString() + ' – ' + hiLbs.toLocaleString() + ' lbs';
+  document.getElementById('bmi-range').textContent = loWeight + ' – ' + hiWeight + ' ' + unitLabel;
   
-  // Update Visual Meter
-  // Clamp BMI between 15 and 40 for the visual meter percentage
+  // Update Visual Meter (Clamp BMI between 15 and 40 for the visual percentage)
   const minBMI = 15;
   const maxBMI = 40;
   let percentage = ((bmi - minBMI) / (maxBMI - minBMI)) * 100;
-  percentage = Math.max(2, Math.min(98, percentage)); // Keep marker within bounds
+  percentage = Math.max(2, Math.min(98, percentage));
   
   const marker = document.getElementById('bmi-marker');
   marker.style.left = percentage + '%';
