@@ -5,10 +5,10 @@
 <meta name="color-scheme" content="light only">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Body Fat Calculator — Free & Instant | Calcularoo</title>
-<meta name="description" content="Estimate your body fat percentage using the US Navy method. See your lean mass, fat mass, and healthy ranges. No signup required.">
+<meta name="description" content="Estimate your body fat percentage using the US Navy method. Supports both Imperial (in/lbs) and Metric (cm/kg) units.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta property="og:title" content="Body Fat Calculator — Free & Instant | Calcularoo">
-<meta property="og:description" content="Estimate your body fat percentage using the US Navy method. See your lean mass and fat mass instantly.">
+<meta property="og:description" content="Estimate your body fat percentage using the US Navy method. Supports Imperial and Metric units.">
 <meta property="og:url" content="https://www.calcularoo.com/body-fat-calculator/">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -698,7 +698,7 @@ footer {
 <div class="page-header">
   <div class="breadcrumb"><a href="/index.html">Home</a><span>›</span><a href="/health.html">Health</a><span>›</span>Body Fat Calculator</div>
   <h1>🏃 Body Fat Calculator</h1>
-  <p>Estimate your body fat percentage using the US Navy method. See your lean mass, fat mass, and healthy ranges.</p>
+  <p>Estimate your body fat percentage using the US Navy method. Supports both Imperial and Metric units.</p>
 </div>
 
 <div class="calc-container">
@@ -708,27 +708,36 @@ footer {
       <div class="input-side">
         <div class="box-title">Your Measurements</div>
         
-        <div class="field">
-          <label>Biological Sex</label>
-          <select id="bf-sex" onchange="calcBodyFat()">
-            <option value="male">Male</option>
-            <option value="female">Female</option>
-          </select>
+        <div class="field-row">
+          <div class="field">
+            <label>Measurement System</label>
+            <select id="bf-units" class="no-prefix" onchange="toggleUnits()">
+              <option value="imperial">Imperial (in / lbs)</option>
+              <option value="metric">Metric (cm / kg)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Biological Sex</label>
+            <select id="bf-sex" class="no-prefix" onchange="calcBodyFat()">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
         </div>
 
         <div class="field-row">
           <div class="field">
             <label>Weight</label>
             <div class="input-wrap">
-              <span class="prefix">lbs</span>
-              <input type="number" id="bf-weight" value="160" min="50" max="600" oninput="calcBodyFat()" inputmode="numeric">
+              <span class="prefix" id="prefix-weight">lbs</span>
+              <input type="number" id="bf-weight" value="160" min="50" max="600" step="0.1" oninput="calcBodyFat()" inputmode="decimal">
             </div>
           </div>
           <div class="field">
             <label>Height</label>
             <div class="input-wrap">
-              <span class="prefix">in</span>
-              <input type="number" id="bf-height" value="68" min="36" max="96" oninput="calcBodyFat()" inputmode="numeric">
+              <span class="prefix" id="prefix-height">in</span>
+              <input type="number" id="bf-height" value="68" min="36" max="96" step="0.1" oninput="calcBodyFat()" inputmode="decimal">
             </div>
           </div>
         </div>
@@ -736,8 +745,8 @@ footer {
         <div class="field">
           <label>Neck Circumference</label>
           <div class="input-wrap">
-            <span class="prefix">in</span>
-            <input type="number" id="bf-neck" value="15" step="0.1" min="8" max="30" oninput="calcBodyFat()" inputmode="decimal">
+            <span class="prefix" id="prefix-neck">in</span>
+            <input type="number" id="bf-neck" value="15" min="8" max="30" step="0.1" oninput="calcBodyFat()" inputmode="decimal">
           </div>
           <div class="input-hint">Measure just below the larynx (Adam's apple).</div>
         </div>
@@ -745,8 +754,8 @@ footer {
         <div class="field">
           <label>Waist Circumference</label>
           <div class="input-wrap">
-            <span class="prefix">in</span>
-            <input type="number" id="bf-waist" value="34" step="0.1" min="20" max="60" oninput="calcBodyFat()" inputmode="decimal">
+            <span class="prefix" id="prefix-waist">in</span>
+            <input type="number" id="bf-waist" value="34" min="20" max="60" step="0.1" oninput="calcBodyFat()" inputmode="decimal">
           </div>
           <div class="input-hint" id="waist-hint">Men: at the navel. Women: at the narrowest point.</div>
         </div>
@@ -754,8 +763,8 @@ footer {
         <div class="field" id="bf-hip-field" style="display: none;">
           <label>Hip Circumference</label>
           <div class="input-wrap">
-            <span class="prefix">in</span>
-            <input type="number" id="bf-hip" value="38" step="0.1" min="20" max="60" oninput="calcBodyFat()" inputmode="decimal">
+            <span class="prefix" id="prefix-hip">in</span>
+            <input type="number" id="bf-hip" value="38" min="20" max="60" step="0.1" oninput="calcBodyFat()" inputmode="decimal">
           </div>
           <div class="input-hint">Measure at the widest point of the buttocks.</div>
         </div>
@@ -803,7 +812,7 @@ footer {
   <!-- Measurement Guide -->
   <div class="content-section">
     <h3>How to Measure Accurately</h3>
-    <p>The US Navy method is highly dependent on precise tape measure placement. A single inch of error can skew your result by 2–3%. Follow these guidelines for the most accurate estimate:</p>
+    <p>The US Navy method is highly dependent on precise tape measure placement. A single inch (or centimeter) of error can skew your result by 2–3%. Follow these guidelines for the most accurate estimate:</p>
     
     <div class="measure-guide">
       <div class="measure-step">
@@ -929,40 +938,109 @@ footer {
 </footer>
 
 <script>
+// Toggle between Imperial and Metric
+function toggleUnits() {
+  const units = document.getElementById('bf-units').value;
+  const isMetric = units === 'metric';
+  
+  const heightEl = document.getElementById('bf-height');
+  const neckEl = document.getElementById('bf-neck');
+  const waistEl = document.getElementById('bf-waist');
+  const hipEl = document.getElementById('bf-hip');
+  const weightEl = document.getElementById('bf-weight');
+  
+  if (isMetric) {
+    // Convert current values to Metric
+    heightEl.value = (parseFloat(heightEl.value) * 2.54).toFixed(1);
+    neckEl.value = (parseFloat(neckEl.value) * 2.54).toFixed(1);
+    waistEl.value = (parseFloat(waistEl.value) * 2.54).toFixed(1);
+    hipEl.value = (parseFloat(hipEl.value) * 2.54).toFixed(1);
+    weightEl.value = (parseFloat(weightEl.value) / 2.20462).toFixed(1);
+    
+    // Update prefixes
+    document.getElementById('prefix-height').textContent = 'cm';
+    document.getElementById('prefix-neck').textContent = 'cm';
+    document.getElementById('prefix-waist').textContent = 'cm';
+    document.getElementById('prefix-hip').textContent = 'cm';
+    document.getElementById('prefix-weight').textContent = 'kg';
+    
+    // Update min/max limits for realistic metric values
+    heightEl.min = 90; heightEl.max = 250;
+    neckEl.min = 20; neckEl.max = 80;
+    waistEl.min = 50; waistEl.max = 150;
+    hipEl.min = 50; hipEl.max = 150;
+    weightEl.min = 20; weightEl.max = 300;
+  } else {
+    // Convert current values to Imperial
+    heightEl.value = (parseFloat(heightEl.value) / 2.54).toFixed(1);
+    neckEl.value = (parseFloat(neckEl.value) / 2.54).toFixed(1);
+    waistEl.value = (parseFloat(waistEl.value) / 2.54).toFixed(1);
+    hipEl.value = (parseFloat(hipEl.value) / 2.54).toFixed(1);
+    weightEl.value = (parseFloat(weightEl.value) * 2.20462).toFixed(1);
+    
+    // Update prefixes
+    document.getElementById('prefix-height').textContent = 'in';
+    document.getElementById('prefix-neck').textContent = 'in';
+    document.getElementById('prefix-waist').textContent = 'in';
+    document.getElementById('prefix-hip').textContent = 'in';
+    document.getElementById('prefix-weight').textContent = 'lbs';
+    
+    // Update min/max limits for realistic imperial values
+    heightEl.min = 36; heightEl.max = 96;
+    neckEl.min = 8; neckEl.max = 30;
+    waistEl.min = 20; waistEl.max = 60;
+    hipEl.min = 20; hipEl.max = 60;
+    weightEl.min = 50; weightEl.max = 600;
+  }
+  
+  calcBodyFat();
+}
+
 // Toggle Hip field based on sex selection
 document.getElementById('bf-sex').addEventListener('change', function() {
   const hipField = document.getElementById('bf-hip-field');
   const waistHint = document.getElementById('waist-hint');
+  const isMetric = document.getElementById('bf-units').value === 'metric';
   
   if (this.value === 'female') {
     hipField.style.display = 'block';
-    waistHint.textContent = 'Measure at the narrowest point of your waist.';
+    waistHint.textContent = isMetric ? 'Measure at the narrowest point of your waist.' : 'Measure at the narrowest point of your waist.';
   } else {
     hipField.style.display = 'none';
-    waistHint.textContent = 'Measure at the level of your navel (belly button).';
+    waistHint.textContent = isMetric ? 'Measure at the level of your navel (belly button).' : 'Measure at the level of your navel (belly button).';
   }
   calcBodyFat();
 });
 
 function calcBodyFat() {
+  const units = document.getElementById('bf-units').value;
   const sex = document.getElementById('bf-sex').value;
-  const weight = parseFloat(document.getElementById('bf-weight').value) || 0;
-  const height = parseFloat(document.getElementById('bf-height').value) || 0;
-  const neck = parseFloat(document.getElementById('bf-neck').value) || 0;
-  const waist = parseFloat(document.getElementById('bf-waist').value) || 0;
-  const hip = parseFloat(document.getElementById('bf-hip').value) || 0;
+  
+  let height = parseFloat(document.getElementById('bf-height').value) || 0;
+  let neck = parseFloat(document.getElementById('bf-neck').value) || 0;
+  let waist = parseFloat(document.getElementById('bf-waist').value) || 0;
+  let hip = parseFloat(document.getElementById('bf-hip').value) || 0;
+  let weight = parseFloat(document.getElementById('bf-weight').value) || 0;
 
-  // Prevent calculation if essential fields are missing or invalid
   if (height === 0 || neck === 0 || waist === 0 || weight === 0) return;
   if (sex === 'female' && hip === 0) return;
 
+  // Convert to Imperial for the US Navy Formula (which requires inches)
+  let h_in = units === 'metric' ? height / 2.54 : height;
+  let n_in = units === 'metric' ? neck / 2.54 : neck;
+  let w_in = units === 'metric' ? waist / 2.54 : waist;
+  let hip_in = units === 'metric' ? hip / 2.54 : hip;
+
   let bf = 0;
   
-  // US Navy Method Formula
+  // Safeguard against invalid log10 inputs (waist must be > neck)
+  let waistNeckDiff = Math.max(0.1, w_in - n_in);
+  let waistHipNeckDiff = Math.max(0.1, w_in + hip_in - n_in);
+
   if (sex === 'male') {
-    bf = 495 / (1.0324 - 0.19077 * Math.log10(waist - neck) + 0.15456 * Math.log10(height)) - 450;
+    bf = 495 / (1.0324 - 0.19077 * Math.log10(waistNeckDiff) + 0.15456 * Math.log10(h_in)) - 450;
   } else {
-    bf = 495 / (1.29579 - 0.35004 * Math.log10(waist + hip - neck) + 0.22100 * Math.log10(height)) - 450;
+    bf = 495 / (1.29579 - 0.35004 * Math.log10(waistHipNeckDiff) + 0.22100 * Math.log10(h_in)) - 450;
   }
 
   // Clamp to realistic human limits
@@ -986,8 +1064,10 @@ function calcBodyFat() {
     else { cat = 'Obese'; catColor = 'var(--red)'; }
   }
 
-  const fatMass = weight * (bf / 100);
-  const leanMass = weight - fatMass;
+  // Calculate mass in the DISPLAYED unit
+  let fatMass = weight * (bf / 100);
+  let leanMass = weight - fatMass;
+  let unitLabel = units === 'metric' ? 'kg' : 'lbs';
 
   // Update DOM
   const pctEl = document.getElementById('bf-pct');
@@ -998,8 +1078,8 @@ function calcBodyFat() {
   catEl.textContent = cat;
   catEl.style.color = catColor;
 
-  document.getElementById('bf-fatmass').textContent = fatMass.toFixed(1) + ' lbs';
-  document.getElementById('bf-leanmass').textContent = leanMass.toFixed(1) + ' lbs';
+  document.getElementById('bf-fatmass').textContent = fatMass.toFixed(1) + ' ' + unitLabel;
+  document.getElementById('bf-leanmass').textContent = leanMass.toFixed(1) + ' ' + unitLabel;
 
   // Update Visual Gauge (Scale: 0% to 50% mapped to 0-100% width)
   const percentage = Math.max(2, Math.min(98, (bf / 50) * 100));
