@@ -42,7 +42,6 @@
    CALCULAROO — Premium UI Redesign
    Focus: Readability, Mobile-First, Health Aesthetic
 ═══════════════════════════════════════════════ */
-
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root { 
   color-scheme: light only; 
@@ -784,7 +783,7 @@ footer {
       <div class="result-side">
         <div class="big-result">
           <div class="result-label">Your BMI</div>
-          <div class="result-value" id="bmi-val">23.7</div>
+          <div class="result-value" id="bmi-val">23.6</div>
         </div>
         
         <div class="stat">
@@ -956,7 +955,8 @@ function toggleBMIUnits() {
     const cm = Math.round(totalIn * 2.54);
     document.getElementById('bmi-cm').value = cm > 0 ? cm : 175;
     
-    const kg = (parseFloat(wInput.value) / 2.20462).toFixed(1);
+    const lbs = parseFloat(wInput.value) || 0;
+    const kg = (lbs / 2.20462).toFixed(1);
     wInput.value = kg > 0 ? kg : 70;
     
     // Update UI for metric
@@ -982,7 +982,8 @@ function toggleBMIUnits() {
     document.getElementById('bmi-ft').value = finalFt > 0 ? finalFt : 5;
     document.getElementById('bmi-in').value = finalInch;
     
-    const lbs = (parseFloat(wInput.value) * 2.20462).toFixed(1);
+    const kg = parseFloat(wInput.value) || 0;
+    const lbs = (kg * 2.20462).toFixed(1);
     wInput.value = lbs > 0 ? lbs : 160;
     
     // Update UI for imperial
@@ -1000,33 +1001,33 @@ function toggleBMIUnits() {
 
 function calcBMI() {
   const isMetric = document.getElementById('bmi-units').value === 'metric';
-  let totalIn = 0;
-  let w = 0;
+  let heightInMeters = 0;
+  let weightInKg = 0;
   let unitLabel = 'lbs';
   
   if (isMetric) {
     const cm = parseFloat(document.getElementById('bmi-cm').value) || 0;
-    totalIn = cm / 2.54;
-    w = parseFloat(document.getElementById('bmi-w').value) || 0;
+    heightInMeters = cm / 100;
+    weightInKg = parseFloat(document.getElementById('bmi-w').value) || 0;
     unitLabel = 'kg';
   } else {
     const ft = parseFloat(document.getElementById('bmi-ft').value) || 0;
     const inch = parseFloat(document.getElementById('bmi-in').value) || 0;
-    totalIn = (ft * 12) + inch;
-    w = parseFloat(document.getElementById('bmi-w').value) || 0;
+    const totalIn = (ft * 12) + inch;
+    heightInMeters = totalIn * 0.0254;
+    weightInKg = (parseFloat(document.getElementById('bmi-w').value) || 0) / 2.20462;
     unitLabel = 'lbs';
   }
   
-  if (totalIn <= 0 || w <= 0) {
+  if (heightInMeters <= 0 || weightInKg <= 0) {
     document.getElementById('bmi-val').textContent = '—';
     document.getElementById('bmi-cat').textContent = '—';
     document.getElementById('bmi-range').textContent = '—';
     return;
   }
   
-  // BMI Formula: (weight in pounds / (height in inches)²) * 703
-  // This formula works universally as long as we convert metric inputs to lbs/inches first
-  const bmi = (w / (totalIn * totalIn)) * 703;
+  // Universal BMI Formula: weight (kg) / (height (m))^2
+  const bmi = weightInKg / (heightInMeters * heightInMeters);
   const bmiRounded = bmi.toFixed(1);
   
   let cat = '';
@@ -1046,27 +1047,25 @@ function calcBMI() {
     catColor = 'var(--red)'; 
   }
   
-  // Calculate healthy weight range in lbs first, then convert if needed
-  const loLbs = 18.5 * totalIn * totalIn / 703;
-  const hiLbs = 24.9 * totalIn * totalIn / 703;
+  // Calculate healthy weight range in kg first
+  const loKg = 18.5 * heightInMeters * heightInMeters;
+  const hiKg = 24.9 * heightInMeters * heightInMeters;
   
   let loWeight, hiWeight;
   if (isMetric) {
-    loWeight = (loLbs / 2.20462).toFixed(1);
-    hiWeight = (hiLbs / 2.20462).toFixed(1);
+    loWeight = loKg.toFixed(1);
+    hiWeight = hiKg.toFixed(1);
   } else {
-    loWeight = Math.round(loLbs);
-    hiWeight = Math.round(hiLbs);
+    loWeight = Math.round(loKg * 2.20462);
+    hiWeight = Math.round(hiKg * 2.20462);
   }
   
   // Update DOM
-  const valEl = document.getElementById('bmi-val');
-  valEl.textContent = bmiRounded;
-  valEl.style.color = catColor;
+  document.getElementById('bmi-val').textContent = bmiRounded;
+  document.getElementById('bmi-val').style.color = catColor;
   
-  const catEl = document.getElementById('bmi-cat');
-  catEl.textContent = cat;
-  catEl.style.color = catColor;
+  document.getElementById('bmi-cat').textContent = cat;
+  document.getElementById('bmi-cat').style.color = catColor;
   
   document.getElementById('bmi-range').textContent = loWeight + ' – ' + hiWeight + ' ' + unitLabel;
   
